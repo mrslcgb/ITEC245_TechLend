@@ -10,3 +10,10 @@ class Equipment {
     }
 }
 
+// Laptop inherits the shared fields from Equipment; the category is fixed
+// here so the officer can never create a laptop with the wrong category.
+class Laptop extends Equipment {
+    constructor(assetTag, name, replacementValue) {
+        super(assetTag, name, "Laptop", replacementValue);
+    }
+}
