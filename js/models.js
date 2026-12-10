@@ -1,5 +1,9 @@
 //This class is for storing information about the Equipment
 class Equipment {
+    #completedLoans = 0; //is private so its value isn't easily changed.
+    // If it were public, any code could set it to a wrong number and skip or
+    // trigger a service by accident; now it can only change through completeLoan().
+
     constructor(assetTag, name, category, replacementValue) {
         this.assetTag = assetTag;
         this.name = name;
@@ -15,6 +19,17 @@ class Equipment {
 
     depositRequired() {
         return 0;                      // the general answer: no deposit is required
+    }
+
+    get completedLoans() {
+        return this.#completedLoans;
+    }
+
+    completeLoan() {
+        this.#completedLoans = this.#completedLoans + 1;
+        if (this.#completedLoans % SERVICE_INTERVAL === 0) {
+            this.status = "Service Due";
+        }
     }
 }
 
