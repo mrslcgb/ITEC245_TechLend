@@ -8,6 +8,10 @@ class Equipment {
         this.condition = "Good";
         this.status = "Available";
     }
+
+    usageFeePerDay() {
+        return 0;
+    }
 }
 
 // Laptop inherits the shared fields from Equipment; the category is fixed
@@ -15,6 +19,10 @@ class Equipment {
 class Laptop extends Equipment {
     constructor(assetTag, name, replacementValue) {
         super(assetTag, name, "Laptop", replacementValue);
+    }
+
+    usageFeePerDay() {
+        return 0;
     }
 }
 
@@ -24,6 +32,11 @@ class Camera extends Equipment {
     constructor(assetTag, name, replacementValue) {
         super(assetTag, name, "Camera", replacementValue);
     }
+// Cameras are charged per day; the rate comes from config.js so it can
+// be changed in one place.
+    usageFeePerDay() {
+        return CAMERA_FEE_PER_DAY;
+    }
 }
 
 // Projector inherits the shared fields from Equipment; the category is fixed
@@ -31,6 +44,11 @@ class Camera extends Equipment {
 class Projector extends Equipment {
     constructor(assetTag, name, replacementValue) {
         super(assetTag, name, "Projector", replacementValue);
+    }
+// Projector are charged per day; the rate comes from config.js
+// so it can be changed in one place.
+    usageFeePerDay() {
+        return PROJECTOR_FEE_PER_DAY;
     }
 }
 
