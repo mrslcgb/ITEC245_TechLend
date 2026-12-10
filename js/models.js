@@ -17,3 +17,20 @@ class Laptop extends Equipment {
         super(assetTag, name, "Laptop", replacementValue);
     }
 }
+
+// Camera inherits the shared fields from Equipment; the category is fixed
+// here so the officer can never create a camera with the wrong category.
+class Camera extends Equipment {
+    constructor(assetTag, name, replacementValue) {
+        super(assetTag, name, "Camera", replacementValue);
+    }
+}
+
+// Projector inherits the shared fields from Equipment; the category is fixed
+// here so the officer can never create a projector with the wrong category.
+class Projector extends Equipment {
+    constructor(assetTag, name, replacementValue) {
+        super(assetTag, name, "Projector", replacementValue);
+    }
+}
+
