@@ -8,7 +8,7 @@ Name: Leiah Charles
 const STUDENT_MAX_LOAN_DAYS = 7;
 const LATE_FEE_PER_DAY = 30;
 const SERVICE_INTERVAL = 4;
-const   CAMERA_FEE_PER_DAY = 25;
+const CAMERA_FEE_PER_DAY = 25;
 
 // ---- Loan rules ----
 const STAFF_MAX_LOAN_DAYS = 14;

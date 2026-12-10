@@ -10,7 +10,11 @@ class Equipment {
     }
 
     usageFeePerDay() {
-        return 0;
+        return 0; // This is the general answer: no usage fee per day
+    }
+
+    depositRequired() {
+        return 0;                      // the general answer: no deposit is required
     }
 }
 
@@ -24,6 +28,7 @@ class Laptop extends Equipment {
     usageFeePerDay() {
         return 0;
     }
+
 }
 
 // Camera inherits the shared fields from Equipment; the category is fixed
@@ -32,11 +37,17 @@ class Camera extends Equipment {
     constructor(assetTag, name, replacementValue) {
         super(assetTag, name, "Camera", replacementValue);
     }
+
 // Cameras are charged per day; the rate comes from config.js so it can
 // be changed in one place.
     usageFeePerDay() {
         return CAMERA_FEE_PER_DAY;
     }
+
+    depositRequired() {
+        return this.replacementValue * DEPOSIT_RATE;
+    }
+
 }
 
 // Projector inherits the shared fields from Equipment; the category is fixed
@@ -45,10 +56,15 @@ class Projector extends Equipment {
     constructor(assetTag, name, replacementValue) {
         super(assetTag, name, "Projector", replacementValue);
     }
-// Projector are charged per day; the rate comes from config.js
+
+// Projectors are charged per day; the rate comes from config.js
 // so it can be changed in one place.
     usageFeePerDay() {
         return PROJECTOR_FEE_PER_DAY;
+    }
+
+    depositRequired() {
+        return this.replacementValue * DEPOSIT_RATE;
     }
 }
 
