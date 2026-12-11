@@ -106,5 +106,14 @@ class Loan {
 
     }
 
+    //Borrowers are only supposed to pay at most 50% on a late item's replacement value.
+    // Paying more would defeat the purpose of borrowing. If they keep it past the due date for months
+    //without the cap, then the item would be way more expensive than its worth
+    lateFee(returnedOn, replacementValue) {
+        const grossFee = this.daysOverdue(returnedOn) * LATE_FEE_PER_DAY;
+        const maxFee = replacementValue * LATE_FEE_CAP_RATE;      // the cap
+        return Math.min(grossFee, maxFee);   // whichever is smaller
+    }
+
 }
 
