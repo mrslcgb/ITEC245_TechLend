@@ -83,3 +83,28 @@ class Projector extends Equipment {
     }
 }
 
+//The Loan class keeps track of when an item is lent and what comes after that such as if they
+//have the item past its return date
+class Loan {
+    constructor(loanRef, assetTag, borrowerId, loanDate, dueDate, depositHeld) {
+        this.loanRef = loanRef;
+        this.assetTag = assetTag;
+        this.borrowerId = borrowerId;
+        this.loanDate = loanDate;
+        this.dueDate = dueDate;
+        this.depositHeld = depositHeld;
+        this.returnDate = null;
+        this.charges = 0;
+        this.status = "Active";
+    }
+
+    //This method never returns a negative number because when checking overdue days you can't get -1
+    //days overdue.
+    daysOverdue(returnedOn) {
+        const diff = (new Date(returnedOn) - new Date(this.dueDate)) / MS_PER_DAY;
+        return Math.max(0, diff);     // never below 0
+
+    }
+
+}
+

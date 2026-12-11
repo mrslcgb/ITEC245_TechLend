@@ -10,6 +10,7 @@ const LATE_FEE_PER_DAY = 30;
 const SERVICE_INTERVAL = 4;
 const CAMERA_FEE_PER_DAY = 25;
 
+
 // ---- Loan rules ----
 const STAFF_MAX_LOAN_DAYS = 14;
 const STUDENT_MAX_ACTIVE_LOANS = 2;
@@ -21,3 +22,6 @@ const PROJECTOR_FEE_PER_DAY = 40;
 const DEPOSIT_RATE = 0.10;
 const DAMAGE_RATE = 0.20;
 const LATE_FEE_CAP_RATE = 0.50;
+
+// ---- Time ----
+const MS_PER_DAY = 1000 * 60 * 60 * 24;
