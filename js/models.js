@@ -115,5 +115,13 @@ class Loan {
         return Math.min(grossFee, maxFee);   // whichever is smaller
     }
 
+    //We are now checking how many days the borrower has the item even if it hasn't been a full
+    //day, it is still counted as 1 day that have had it in use since it is rounded up to the
+    //highest whole number
+    daysOfUse(returnedOn) {
+        const diff = (new Date(returnedOn) - new Date(this.loanDate)) / MS_PER_DAY;
+        return Math.max(1, Math.ceil(diff));
+    }
+
 }
 
