@@ -123,5 +123,21 @@ class Loan {
         return Math.max(1, Math.ceil(diff));
     }
 
+    //The condition of the item will determine if the borrower will incur a fee or not for
+    // the condition of the item such as if the item is damaged, they would need to pay for that
+    //as opposed to if the item is good or in fair condition which doesn't incur a fee
+    damageCharge(condition, replacementValue) {
+        switch (condition) {
+            case "Good":
+                return 0;
+            case "Fair":
+                return 0;
+            case "Damaged":
+                return replacementValue * DAMAGE_RATE;
+            default:
+                return 0;
+        }
+    }
+
 }
 
