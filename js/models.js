@@ -31,6 +31,23 @@ class Equipment {
             this.status = "Service Due";
         }
     }
+
+    //The method saves the private count, which JSON.stringify
+    //can't see on its own. A # field can only be read by code
+    // written inside the class that declares it.
+    // #completedLoans is declared in Equipment,
+    // so only code inside Equipment can touch it. Hence, why toData is written here.
+    toData() {
+        return {
+            assetTag: this.assetTag,
+            name: this.name,
+            category: this.category,
+            replacementValue: this.replacementValue,
+            condition: this.condition,
+            status: this.status,
+            completedLoans: this.#completedLoans    // reading a private field is allowed inside the class
+        };
+    }
 }
 
 // Laptop inherits the shared fields from Equipment; the category is fixed
