@@ -138,6 +138,7 @@ class Loan {
                 return 0;
         }
     }
+
     // settlement receives the item as a parameter and doesn't store it because storing the whole item would lead to copying data that could go out of date
     settlement(returnedOn, condition, item, borrowerType) {
         const usageFee = borrowerType === "Staff" ? 0 : this.daysOfUse(returnedOn) * item.usageFeePerDay();   // staff is exempted from paying the usage fee for equipment
@@ -148,7 +149,54 @@ class Loan {
 
 }
 
+//This class will be checking the type of borrower the person is which affects their max loan days,
+//their max active loans allowed at once,
+// and decides what they can borrow and whether they are blocked
+class Borrower {
+    constructor(borrowerId, fullName, borrowerType, email, mobile) {
+        this.borrowerId = borrowerId;
+        this.fullName = fullName;
+        this.borrowerType = borrowerType;
+        this.email = email;
+        this.mobile = mobile;
+        this.unpaidBalance = 0;
+    }
 
+    //this method checks the type of borrower and says what they max loan days are
+    maxLoanDays() {
+        if (this.borrowerType === "Student") {
+            return STUDENT_MAX_LOAN_DAYS;
+        } else {
+            return STAFF_MAX_LOAN_DAYS;
+        }
+    }
+
+    //This method checks their max active loan allowed at once and returns it
+    maxActiveLoans() {
+        if (this.borrowerType === "Student") {
+            return STUDENT_MAX_ACTIVE_LOANS;
+        } else {
+            return STAFF_MAX_ACTIVE_LOANS;
+        }
+    }
+
+    //Students aren't allowed to borrow projectors so the methods makes sure to
+    //return false if a student does try to borrow a projector
+    canBorrowCategory(category) {
+        if (category === "Projector" && this.borrowerType === "Student") {
+            return false;
+        }
+        return true;
+    }
+
+    //can't borrow if their unpaid balance is more than the blocked balance limit
+    //so it uses > and not >= since BR5 blocks only a balance above 100,
+    // so exactly 100 is still allowed.
+    // An overdue loan blocks the borrower as well.
+    isBlocked(hasOverdueLoan) {
+        return this.unpaidBalance > BLOCK_BALANCE_LIMIT || hasOverdueLoan === true;
+    }
+}
 
 
 
