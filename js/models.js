@@ -138,6 +138,17 @@ class Loan {
                 return 0;
         }
     }
+    // settlement receives the item as a parameter and doesn't store it because storing the whole item would lead to copying data that could go out of date
+    settlement(returnedOn, condition, item, borrowerType) {
+        const usageFee = borrowerType === "Staff" ? 0 : this.daysOfUse(returnedOn) * item.usageFeePerDay();   // staff is exempted from paying the usage fee for equipment
+        const lateCharge = this.lateFee(returnedOn, item.replacementValue);
+        const damagesCharge = this.damageCharge(condition, item.replacementValue);
+        return usageFee + lateCharge + damagesCharge - this.depositHeld;
+    }
 
 }
+
+
+
+
 
