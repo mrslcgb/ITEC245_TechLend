@@ -48,6 +48,34 @@ class Equipment {
             completedLoans: this.#completedLoans    // reading a private field is allowed inside the class
         };
     }
+
+    //Here will be rebuilding the item whether it is a Laptop, Camera, or Projector
+    // instead of giving us back loose pieces and this time nothing is forgotten.
+    //The method is static because no item exists yet while loading.
+    // It sits inside Equipment since only code in there may set a # field.
+    static fromData(data) {
+        let equipment;                                   // an empty box to fill
+
+        switch (data.category) {
+            case "Laptop":
+                equipment = new Laptop(data.category);              // build the right kind
+                break;
+            case "Camera":
+                equipment = new Camera(data.category);
+                break;
+            case "Projector":
+                equipment = new Projector(data.category);
+                break;
+            default:
+                return null;                           // unknown kind: give nothing back
+        }
+
+        equipment.condition = data.condition;                      // put the saved values back
+        equipment.status = data.status;
+        equipment.#completedLoans = data.completedLoans;             // allowed: we are inside Equipment
+        return equipment;                                // hand back the finished equipment
+    }
+
 }
 
 // Laptop inherits the shared fields from Equipment; the category is fixed
