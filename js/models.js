@@ -192,6 +192,19 @@ class Loan {
         return usageFee + lateCharge + damagesCharge - this.depositHeld;
     }
 
+    //Here will be rebuilding the loan,
+    // instead of giving us back loose pieces and this time nothing is forgotten.
+    //The method is static because no loan exists yet while loading.
+    static fromData(data) {
+        let loan = new Loan(data.loanRef, data.assetTag,
+            data.borrowerId, data.loanDate, data.dueDate, data.depositHeld);
+
+        loan.returnDate = data.returnDate;
+        loan.charges = data.charges;
+        loan.status = data.status;
+        return loan;
+    }
+
 }
 
 //This class will be checking the type of borrower the person is which affects their max loan days,
@@ -240,6 +253,17 @@ class Borrower {
     // An overdue loan blocks the borrower as well.
     isBlocked(hasOverdueLoan) {
         return this.unpaidBalance > BLOCK_BALANCE_LIMIT || hasOverdueLoan === true;
+    }
+
+
+    //Here will be rebuilding the borrower whether they are a Student or Staff,
+    // instead of giving us back loose pieces and this time nothing is forgotten.
+    //The method is static because no borrower exists yet while loading.
+    static fromData(data) {
+        let borrower = new Borrower(data.borrowerId, data.fullName,
+            data.borrowerType, data.email, data.mobile);
+        borrower.unpaidBalance = data.unpaidBalance;
+        return borrower;
     }
 }
 
