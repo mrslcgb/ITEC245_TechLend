@@ -58,13 +58,13 @@ class Equipment {
 
         switch (data.category) {
             case "Laptop":
-                equipment = new Laptop(data.category);              // build the right kind
+                equipment = new Laptop(data.assetTag, data.name, data.replacementValue);              // build the right kind
                 break;
             case "Camera":
-                equipment = new Camera(data.category);
+                equipment = new Camera(data.assetTag, data.name, data.replacementValue);
                 break;
             case "Projector":
-                equipment = new Projector(data.category);
+                equipment = new Projector(data.assetTag, data.name, data.replacementValue);
                 break;
             default:
                 return null;                           // unknown kind: give nothing back
