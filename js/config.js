@@ -25,3 +25,8 @@ const LATE_FEE_CAP_RATE = 0.50;
 
 // ---- Time ----
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+// ---- Storage keys ----
+const STORAGE_KEY_EQUIPMENT = "techlend_equipment";
+const STORAGE_KEY_BORROWERS = "techlend_borrowers";
+const STORAGE_KEY_LOANS = "techlend_loans";
