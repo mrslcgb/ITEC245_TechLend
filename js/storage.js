@@ -45,7 +45,7 @@ function getSampleEquipment() {
     new Camera("CAM-0002", "Nikon D3100", 4500),
     new Camera("CAM-0003", "Sony a6000", 3000),
     new Camera("CAM-0004", "GoPro HERO10", 2500),
-    new Projector("PRJ-0001", "Epson PowerLite E24", 4,95),
+    new Projector("PRJ-0001", "Epson PowerLite E24", 4495),
     new Projector("PRJ-0002", "ViewSonic LS510", 4000),
     new Projector("PRJ-0003", "Samsung LSP3B", 2500),
     new Projector("PRJ-0004", "Soundcore Nebula X1 Pro", 14999)
