@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>TechLend</title>
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
@@ -15,152 +16,209 @@
         <button type="button" class="menu-btn" data-section="borrowers">Borrowers</button>
         <button type="button" class="menu-btn" data-section="loans">Loans</button>
         <button type="button" class="menu-btn" data-section="reports">Reports</button>
+        <button type="button" id="theme-toggle-btn" class="secondary-btn">Theme: Light</button>
     </nav>
 </header>
 
 <main>
     <section id="dashboard" class="view">
         <h2>Dashboard</h2>
-
-        <p id="dash-available">Available: 0</p>
-        <p id="dash-on-loan">On Loan: 0</p>
-        <p id="dash-maintenance">Under Maintenance: 0</p>
-        <p id="dash-service-due">Service Due: 0</p>
-        <p id="dash-active-loans">Active Loans: 0</p>
-        <p id="dash-overdue-loans">Overdue Loans: 0</p>
-        <p id="dash-fees">Total Fees Collected (TTD): 0.00</p>
-        <p id="dash-balances">Total Unpaid Balances (TTD): 0.00</p>
-
+        <div class="stats-grid">
+            <p id="dash-available" class="stat-card">Available: 0</p>
+            <p id="dash-on-loan" class="stat-card">On Loan: 0</p>
+            <p id="dash-maintenance" class="stat-card">Under Maintenance: 0</p>
+            <p id="dash-service-due" class="stat-card">Service Due: 0</p>
+            <p id="dash-retired" class="stat-card">Retired: 0</p>
+            <p id="dash-active-loans" class="stat-card">Active Loans: 0</p>
+            <p id="dash-overdue-loans" class="stat-card">Overdue Loans: 0</p>
+            <p id="dash-fees" class="stat-card">Total Fees Collected (TTD): 0.00</p>
+            <p id="dash-balances" class="stat-card">Total Unpaid Balances (TTD): 0.00</p>
+        </div>
     </section>
 
     <section id="equipment" class="view">
         <h2>Equipment</h2>
-        <table>
-            <thead>
-            <tr>
-                <th>Asset tag</th>
-                <th>Name</th>
-                <th>Category</th>
-                <th>Value (TTD)</th>
-                <th>Condition</th>
-                <th>Status</th>
-                <th>Completed loans</th>
-            </tr>
-            </thead>
-            <tbody id="equipment-rows"></tbody>
-        </table>
 
-        <label for="equipment-search">Search equipment</label>
-        <input type="text" id="equipment-search">
+        <form id="equipment-form" novalidate>
+            <div class="field-group">
+                <label for="equip-tag">Asset tag</label>
+                <input type="text" id="equip-tag" aria-describedby="equip-tag-error">
+                <span id="equip-tag-error" class="field-error"></span>
+            </div>
 
-        <label for="equipment-category-filter">Category</label>
-        <select id="equipment-category-filter">
-            <option value="All">All</option>
-            <option value="Laptop">Laptop</option>
-            <option value="Camera">Camera</option>
-            <option value="Projector">Projector</option>
-        </select>
+            <div class="field-group">
+                <label for="equip-name">Name</label>
+                <input type="text" id="equip-name" aria-describedby="equip-name-error">
+                <span id="equip-name-error" class="field-error"></span>
+            </div>
 
-        <label for="equipment-status-filter">Status</label>
-        <select id="equipment-status-filter">
-            <option value="All">All</option>
-            <option value="Available">Available</option>
-            <option value="On Loan">On Loan</option>
-            <option value="Under Maintenance">Under Maintenance</option>
-            <option value="Service Due">Service Due</option>
-        </select>
+            <div class="field-group">
+                <label for="equip-category">Category</label>
+                <select id="equip-category" aria-describedby="equip-category-error">
+                    <option value="Laptop">Laptop</option>
+                    <option value="Camera">Camera</option>
+                    <option value="Projector">Projector</option>
+                </select>
+                <span id="equip-category-error" class="field-error"></span>
+            </div>
 
-        <button type="button" id="sort-asset-btn">Sort Asset</button>
-        <button type="button" id="sort-value-btn">Sort Value</button>
+            <div class="field-group">
+                <label for="equip-value">Replacement value (TTD)</label>
+                <input type="number" id="equip-value" step="0.01" min="0.01" aria-describedby="equip-value-error">
+                <span id="equip-value-error" class="field-error"></span>
+            </div>
+
+            <button type="submit">Add Equipment</button>
+        </form>
+        <p id="equipment-message"></p>
+
+        <div class="toolbar">
+            <label for="equipment-search">Search equipment</label>
+            <input type="text" id="equipment-search">
+
+            <label for="equipment-category-filter">Category</label>
+            <select id="equipment-category-filter">
+                <option value="All">All</option>
+                <option value="Laptop">Laptop</option>
+                <option value="Camera">Camera</option>
+                <option value="Projector">Projector</option>
+            </select>
+
+            <label for="equipment-status-filter">Status</label>
+            <select id="equipment-status-filter">
+                <option value="All">All</option>
+                <option value="Available">Available</option>
+                <option value="On Loan">On Loan</option>
+                <option value="Under Maintenance">Under Maintenance</option>
+                <option value="Service Due">Service Due</option>
+                <option value="Retired">Retired</option>
+            </select>
+
+            <button type="button" id="sort-asset-btn" class="secondary-btn">Sort Asset</button>
+            <button type="button" id="sort-value-btn" class="secondary-btn">Sort Value</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Asset tag</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Value (TTD)</th>
+                    <th>Condition</th>
+                    <th>Status</th>
+                    <th>Completed loans</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody id="equipment-rows"></tbody>
+            </table>
+        </div>
     </section>
 
     <section id="borrowers" class="view">
         <h2>Borrowers</h2>
 
         <form id="borrower-form" novalidate>
-            <label for="borrower-ID">Borrower ID</label>
-            <input type="text" id="borrower-ID" aria-describedby="borrower-ID-error">
-            <span id="borrower-ID-error"></span>
+            <div class="field-group">
+                <label for="borrower-ID">Borrower ID</label>
+                <input type="text" id="borrower-ID" aria-describedby="borrower-ID-error">
+                <span id="borrower-ID-error" class="field-error"></span>
+            </div>
 
-            <label for="borrower-name">Full name</label>
-            <input type="text" id="borrower-name" aria-describedby="borrower-name-error">
-            <span id="borrower-name-error"></span>
+            <div class="field-group">
+                <label for="borrower-name">Full name</label>
+                <input type="text" id="borrower-name" aria-describedby="borrower-name-error">
+                <span id="borrower-name-error" class="field-error"></span>
+            </div>
 
-            <label for="borrower-type">Borrower type</label>
-            <select id="borrower-type">
-                <option value="Student">Student</option>
-                <option value="Staff">Staff</option>
-            </select>
+            <div class="field-group">
+                <label for="borrower-type">Borrower type</label>
+                <select id="borrower-type">
+                    <option value="Student">Student</option>
+                    <option value="Staff">Staff</option>
+                </select>
+            </div>
 
-            <label for="borrower-email">Email</label>
-            <input type="email" id="borrower-email" aria-describedby="borrower-email-error">
-            <span id="borrower-email-error"></span>
+            <div class="field-group">
+                <label for="borrower-email">Email</label>
+                <input type="email" id="borrower-email" aria-describedby="borrower-email-error">
+                <span id="borrower-email-error" class="field-error"></span>
+            </div>
 
-            <label for="borrower-mobile">Mobile</label>
-            <input type="tel" id="borrower-mobile" aria-describedby="borrower-mobile-error">
-            <span id="borrower-mobile-error"></span>
+            <div class="field-group">
+                <label for="borrower-mobile">Mobile</label>
+                <input type="tel" id="borrower-mobile" aria-describedby="borrower-mobile-error">
+                <span id="borrower-mobile-error" class="field-error"></span>
+            </div>
 
             <button type="submit">Add Borrower</button>
         </form>
 
+        <div id="edit-mobile-panel" class="panel" hidden>
+            <h3>Edit Mobile</h3>
+            <p id="edit-mobile-info"></p>
+            <label for="edit-mobile-input">New mobile (868-555-4231)</label>
+            <input type="tel" id="edit-mobile-input" aria-describedby="edit-mobile-error">
+            <span id="edit-mobile-error" class="field-error"></span>
+            <button type="button" id="save-mobile-btn">Save Mobile</button>
+            <button type="button" id="cancel-mobile-btn" class="secondary-btn">Cancel</button>
+        </div>
+
         <p id="borrower-message"></p>
-        <table>
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Type</th>
-                <th>Email</th>
-                <th>Mobile</th>
-                <th>Balance (TTD)</th>
-                <th>Action</th>
-            </tr>
-            </thead>
-            <tbody id="borrower-rows"></tbody>
-        </table>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>ID</th><th>Name</th><th>Type</th><th>Email</th><th>Mobile</th><th>Balance (TTD)</th><th>Action</th></tr>
+                </thead>
+                <tbody id="borrower-rows"></tbody>
+            </table>
+        </div>
     </section>
 
     <section id="loans" class="view">
         <h2>Loans</h2>
 
         <form id="loan-form" novalidate>
-            <label for="loan-borrower">Borrower ID</label>
-            <select id="loan-borrower" aria-describedby="loan-borrower-error"></select>
-            <span id="loan-borrower-error"></span>
+            <div class="field-group">
+                <label for="loan-borrower">Borrower ID</label>
+                <select id="loan-borrower" aria-describedby="loan-borrower-error"></select>
+                <span id="loan-borrower-error" class="field-error"></span>
+            </div>
 
-            <label for="loan-asset">Equipment asset tag</label>
-            <select id="loan-asset" aria-describedby="loan-asset-error"></select>
-            <span id="loan-asset-error"></span>
+            <div class="field-group">
+                <label for="loan-asset">Equipment asset tag</label>
+                <select id="loan-asset" aria-describedby="loan-asset-error"></select>
+                <span id="loan-asset-error" class="field-error"></span>
+            </div>
 
-            <label for="loan-date">Loan date</label>
-            <input type="date" id="loan-date" aria-describedby="loan-date-error">
-            <span id="loan-date-error"></span>
+            <div class="field-group">
+                <label for="loan-date">Loan date</label>
+                <input type="date" id="loan-date" aria-describedby="loan-date-error">
+                <span id="loan-date-error" class="field-error"></span>
+            </div>
 
-            <label for="loan-due">Due date</label>
-            <input type="date" id="loan-due" aria-describedby="loan-due-error">
-            <span id="loan-due-error"></span>
+            <div class="field-group">
+                <label for="loan-due">Due date</label>
+                <input type="date" id="loan-due" aria-describedby="loan-due-error">
+                <span id="loan-due-error" class="field-error"></span>
+            </div>
 
             <button type="submit">Issue Loan</button>
         </form>
 
         <p id="loan-message"></p>
-        <table>
-            <thead>
-            <tr>
-                <th>Ref</th>
-                <th>Asset</th>
-                <th>Borrower</th>
-                <th>Loan date</th>
-                <th>Due date</th>
-                <th>Deposit (TTD)</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-            </thead>
-            <tbody id="loan-rows"></tbody>
-        </table>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr><th>Ref</th><th>Asset</th><th>Borrower</th><th>Loan date</th><th>Due date</th><th>Deposit (TTD)</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="loan-rows"></tbody>
+            </table>
+        </div>
 
-        <div id="return-panel" hidden>
+        <div id="return-panel" class="panel" hidden>
             <h3>Return Loan</h3>
             <p id="return-loan-info"></p>
 
@@ -175,15 +233,17 @@
             </select>
 
             <button type="button" id="confirm-return-btn">Confirm Return</button>
-            <button type="button" id="cancel-return-btn">Cancel</button>
-            <p id="return-summary"></p>
+            <button type="button" id="cancel-return-btn" class="secondary-btn">Cancel</button>
+            <pre id="return-summary"></pre>
         </div>
     </section>
 
     <section id="reports" class="view">
         <h2>Reports</h2>
-        <button type="button" id="copy-report-btn">Copy Summary</button>
-        <button type="button" id="reset-demo-btn">Reset Sample Data</button>
+        <div class="toolbar">
+            <button type="button" id="copy-report-btn">Copy Summary</button>
+            <button type="button" id="reset-demo-btn" class="secondary-btn">Reset Sample Data</button>
+        </div>
         <p id="report-message"></p>
         <pre id="report-summary"></pre>
     </section>
