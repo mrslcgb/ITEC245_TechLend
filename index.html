@@ -31,6 +31,29 @@
             </thead>
             <tbody id="equipment-rows"></tbody>
         </table>
+
+        <label for="equipment-search">Search equipment</label>
+        <input type="text" id="equipment-search">
+
+        <label for="equipment-category-filter">Category</label>
+        <select id="equipment-category-filter">
+            <option value="All">All</option>
+            <option value="Laptop">Laptop</option>
+            <option value="Camera">Camera</option>
+            <option value="Projector">Projector</option>
+        </select>
+
+        <label for="equipment-status-filter">Status</label>
+        <select id="equipment-status-filter">
+            <option value="All">All</option>
+            <option value="Available">Available</option>
+            <option value="On Loan">On Loan</option>
+            <option value="Under Maintenance">Under Maintenance</option>
+            <option value="Service Due">Service Due</option>
+        </select>
+
+        <button type="button" id="sort-asset-btn">Sort Asset</button>
+        <button type="button" id="sort-value-btn">Sort Value</button>
     </section>
 
     <section id="borrowers" class="view">

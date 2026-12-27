@@ -387,3 +387,53 @@ document.getElementById("confirm-return-btn").addEventListener("click", () => {
     summary.textContent = loan.loanRef + " returned. " + label;
     activeReturnRef = null;
 });
+
+let equipSortField = "assetTag";
+let equipSortAsc = true;
+
+// Filters and sorts equipment rows without mutating the stored list.
+function getFilteredEquipment() {
+    const query = (document.getElementById("equipment-search")?.value || "").trim().toLowerCase();
+    const category = document.getElementById("equipment-category-filter")?.value || "All";
+    const status = document.getElementById("equipment-status-filter")?.value || "All";
+
+    return data.equipment
+        .filter((item) => {
+            const matchText = !query || item.assetTag.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
+            const matchCat = category === "All" || item.category === category;
+            const matchStatus = status === "All" || item.status === status;
+            return matchText && matchCat && matchStatus;
+        })
+        .slice()
+        .sort((a, b) => {
+            const av = a[equipSortField];
+            const bv = b[equipSortField];
+            if (av < bv) {
+                return equipSortAsc ? -1 : 1;
+            }
+            if (av > bv) {
+                return equipSortAsc ? 1 : -1;
+            }
+            return 0;
+        });
+}
+
+function refreshEquipmentView() {
+    renderEquipment(getFilteredEquipment());
+}
+
+document.getElementById("equipment-search")?.addEventListener("input", refreshEquipmentView);
+document.getElementById("equipment-category-filter")?.addEventListener("change", refreshEquipmentView);
+document.getElementById("equipment-status-filter")?.addEventListener("change", refreshEquipmentView);
+
+document.getElementById("sort-asset-btn")?.addEventListener("click", () => {
+    equipSortAsc = equipSortField === "assetTag" ? !equipSortAsc : true;
+    equipSortField = "assetTag";
+    refreshEquipmentView();
+});
+
+document.getElementById("sort-value-btn")?.addEventListener("click", () => {
+    equipSortAsc = equipSortField === "replacementValue" ? !equipSortAsc : true;
+    equipSortField = "replacementValue";
+    refreshEquipmentView();
+});
