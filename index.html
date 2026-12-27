@@ -21,13 +21,31 @@
 <main>
     <section id="dashboard" class="view">
         <h2>Dashboard</h2>
+
+        <p id="dash-available">Available: 0</p>
+        <p id="dash-on-loan">On Loan: 0</p>
+        <p id="dash-maintenance">Under Maintenance: 0</p>
+        <p id="dash-service-due">Service Due: 0</p>
+        <p id="dash-active-loans">Active Loans: 0</p>
+        <p id="dash-overdue-loans">Overdue Loans: 0</p>
+        <p id="dash-fees">Total Fees Collected (TTD): 0.00</p>
+        <p id="dash-balances">Total Unpaid Balances (TTD): 0.00</p>
+
     </section>
 
     <section id="equipment" class="view">
         <h2>Equipment</h2>
         <table>
             <thead>
-            <tr><th>Asset tag</th><th>Name</th><th>Category</th><th>Value (TTD)</th><th>Condition</th><th>Status</th><th>Completed loans</th></tr>
+            <tr>
+                <th>Asset tag</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Value (TTD)</th>
+                <th>Condition</th>
+                <th>Status</th>
+                <th>Completed loans</th>
+            </tr>
             </thead>
             <tbody id="equipment-rows"></tbody>
         </table>
@@ -88,7 +106,15 @@
         <p id="borrower-message"></p>
         <table>
             <thead>
-            <tr><th>ID</th><th>Name</th><th>Type</th><th>Email</th><th>Mobile</th><th>Balance (TTD)</th><th>Action</th></tr>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Email</th>
+                <th>Mobile</th>
+                <th>Balance (TTD)</th>
+                <th>Action</th>
+            </tr>
             </thead>
             <tbody id="borrower-rows"></tbody>
         </table>
@@ -120,7 +146,16 @@
         <p id="loan-message"></p>
         <table>
             <thead>
-            <tr><th>Ref</th><th>Asset</th><th>Borrower</th><th>Loan date</th><th>Due date</th><th>Deposit (TTD)</th><th>Status</th><th>Action</th></tr>
+            <tr>
+                <th>Ref</th>
+                <th>Asset</th>
+                <th>Borrower</th>
+                <th>Loan date</th>
+                <th>Due date</th>
+                <th>Deposit (TTD)</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
             </thead>
             <tbody id="loan-rows"></tbody>
         </table>
@@ -147,6 +182,10 @@
 
     <section id="reports" class="view">
         <h2>Reports</h2>
+        <button type="button" id="copy-report-btn">Copy Summary</button>
+        <button type="button" id="reset-demo-btn">Reset Sample Data</button>
+        <p id="report-message"></p>
+        <pre id="report-summary"></pre>
     </section>
 </main>
 

@@ -25,3 +25,5 @@ const data = loadAllData();
 renderBorrowers(data.borrowers);
 renderEquipment(data.equipment);
 initLoansUI(data);
+// Starts dashboard totals, saved tab state, and the 1-minute overdue check.
+initReportsAndDashboardUI(data);

@@ -437,3 +437,118 @@ document.getElementById("sort-value-btn")?.addEventListener("click", () => {
     equipSortField = "replacementValue";
     refreshEquipmentView();
 });
+
+// Saves the current tab in sessionStorage so refresh keeps it, but closing the tab clears it.
+function saveActiveSection(sectionId) {
+    try {
+        sessionStorage.setItem("techlend_section", sectionId);
+    } catch (error) {
+        console.error("Could not save session tab:", error);
+    }
+}
+
+// Reads a non-sensitive display setting from cookies with a default fallback.
+function getRowsPerPageCookie() {
+    const match = document.cookie.match(/(?:^|;\s*)techlend_rows=(\d+)/);
+    return match ? Number(match[1]) : 12;
+}
+
+// Writes the rows-per-page cookie on http/https; file:// often ignores cookies.
+function setRowsPerPageCookie(rows) {
+    if (location.protocol === "file:") {
+        return;
+    }
+    document.cookie = "techlend_rows=" + rows + "; max-age=604800; path=/";
+}
+
+// Computes live dashboard and report totals with array methods.
+function renderDashboardAndReports() {
+    const today = new Date().toISOString().slice(0, 10);
+    const availableCount = data.equipment.filter((i) => i.status === "Available").length;
+    const onLoanCount = data.equipment.filter((i) => i.status === "On Loan").length;
+    const maintCount = data.equipment.filter((i) => i.status === "Under Maintenance").length;
+    const serviceDueCount = data.equipment.filter((i) => i.status === "Service Due").length;
+
+    const activeLoans = data.loans.filter((l) => l.status !== "Returned");
+    const overdueLoans = activeLoans.filter((l) => l.daysOverdue(today) > 0);
+    const totalFees = data.loans
+        .filter((l) => l.status === "Returned" && l.charges > 0)
+        .reduce((sum, l) => sum + l.charges, 0);
+    const totalBalances = data.borrowers.reduce((sum, b) => sum + b.unpaidBalance, 0);
+
+    document.getElementById("dash-available").textContent = "Available: " + availableCount;
+    document.getElementById("dash-on-loan").textContent = "On Loan: " + onLoanCount;
+    document.getElementById("dash-maintenance").textContent = "Under Maintenance: " + maintCount;
+    document.getElementById("dash-service-due").textContent = "Service Due: " + serviceDueCount;
+    document.getElementById("dash-active-loans").textContent = "Active Loans: " + activeLoans.length;
+    document.getElementById("dash-overdue-loans").textContent = "Overdue Loans: " + overdueLoans.length;
+    document.getElementById("dash-fees").textContent = "Total Fees Collected (TTD): " + totalFees.toFixed(2);
+    document.getElementById("dash-balances").textContent = "Total Unpaid Balances (TTD): " + totalBalances.toFixed(2);
+
+    const summaryText = [
+        "TechLend Summary (" + today + ")",
+        "Available: " + availableCount + " | On Loan: " + onLoanCount,
+        "Maintenance: " + maintCount + " | Service Due: " + serviceDueCount,
+        "Active Loans: " + activeLoans.length + " | Overdue: " + overdueLoans.length,
+        "Fees Collected: " + totalFees.toFixed(2) + " TTD",
+        "Unpaid Balances: " + totalBalances.toFixed(2) + " TTD"
+    ].join("\n");
+
+    const reportEl = document.getElementById("report-summary");
+    if (reportEl) {
+        reportEl.textContent = summaryText;
+    }
+}
+
+// Re-binds showSection so the nav listener keeps explicit this context.
+const boundShowSection = showSection.bind(null);
+menuButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        const target = button.dataset.section;
+        boundShowSection(target);
+        saveActiveSection(target);
+        renderDashboardAndReports();
+    });
+});
+
+// Copies the report summary using the Clipboard API with a plain message on failure.
+document.getElementById("copy-report-btn")?.addEventListener("click", async () => {
+    const msg = document.getElementById("report-message");
+    const text = document.getElementById("report-summary")?.textContent || "";
+    try {
+        await navigator.clipboard.writeText(text);
+        msg.textContent = "Report summary copied.";
+    } catch (error) {
+        console.error("Clipboard copy failed:", error);
+        msg.textContent = "Could not copy automatically. Select the text above.";
+    }
+});
+
+// Resets sample records only after officer confirmation.
+document.getElementById("reset-demo-btn")?.addEventListener("click", () => {
+    if (!confirm("Reset equipment, borrowers, and loans back to sample data?")) {
+        return;
+    }
+    localStorage.removeItem(STORAGE_KEY_EQUIPMENT);
+    localStorage.removeItem(STORAGE_KEY_BORROWERS);
+    localStorage.removeItem(STORAGE_KEY_LOANS);
+    location.reload();
+});
+
+let overdueTimerId = null;
+
+// Starts the timer and initial summary once app.js creates data.
+function initReportsAndDashboardUI(state) {
+    setRowsPerPageCookie(getRowsPerPageCookie());
+    const savedTab = sessionStorage.getItem("techlend_section") || "dashboard";
+    showSection(savedTab);
+    renderDashboardAndReports();
+
+    if (overdueTimerId !== null) {
+        clearInterval(overdueTimerId);
+    }
+    overdueTimerId = setInterval(() => {
+        renderDashboardAndReports();
+        renderLoans(state.loans);
+    }, 60000);
+}
