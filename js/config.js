@@ -30,3 +30,11 @@ const MS_PER_DAY = 1000 * 60 * 60 * 24;
 const STORAGE_KEY_EQUIPMENT = "techlend_equipment";
 const STORAGE_KEY_BORROWERS = "techlend_borrowers";
 const STORAGE_KEY_LOANS = "techlend_loans";
+
+//---- Validation Patterns ----
+const STUDENT_ID_PATTERN = /^\d{8}$/;
+const STAFF_ID_PATTERN = /^STF-\d{4}$/;
+const MOBILE_PATTERN = /^868-\d{3}-\d{4}$/;
+const LAPTOP_PATTERN = /^LAP-\d{4}$/;
+const CAMERA_PATTERN = /^CAM-\d{4}$/;
+const PROJECTOR_PATTERN = /^PRJ-\d{4}$/;
