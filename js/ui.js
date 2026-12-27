@@ -309,3 +309,81 @@ loanForm.addEventListener("submit", (event) => {
     loanForm.reset();
     msg.textContent = "Loan issued: " + loan.loanRef;
 });
+
+let activeReturnRef = null;
+
+// Opens the return box for the clicked loan so the officer can enter condition and settle.
+document.getElementById("loan-rows").addEventListener("click", (event) => {
+    if (!event.target.classList.contains("return-btn")) {
+        return;
+    }
+    const ref = event.target.dataset.ref;
+    const loan = data.loans.find((entry) => entry.loanRef === ref);
+    if (!loan) {
+        return;
+    }
+
+    activeReturnRef = ref;
+    const panel = document.getElementById("return-panel");
+    const info = document.getElementById("return-loan-info");
+    const returnDateInput = document.getElementById("return-date");
+    const summary = document.getElementById("return-summary");
+
+    info.textContent = "Settling " + loan.loanRef + " (" + loan.assetTag + " for " + loan.borrowerId + ")";
+    returnDateInput.value = new Date().toISOString().slice(0, 10);
+    summary.textContent = "";
+    panel.hidden = false;
+});
+
+document.getElementById("cancel-return-btn").addEventListener("click", () => {
+    activeReturnRef = null;
+    document.getElementById("return-panel").hidden = true;
+});
+
+// Settles fees, updates borrower balance, increments completed loans, and applies BR10/BR12.
+document.getElementById("confirm-return-btn").addEventListener("click", () => {
+    const summary = document.getElementById("return-summary");
+    const loan = data.loans.find((entry) => entry.loanRef === activeReturnRef);
+    if (!loan) {
+        summary.textContent = "Pick a loan to return first.";
+        return;
+    }
+
+    const item = data.equipment.find((entry) => entry.assetTag === loan.assetTag);
+    const borrower = data.borrowers.find((entry) => entry.borrowerId === loan.borrowerId);
+    const returnedOn = document.getElementById("return-date").value;
+    const condition = document.getElementById("return-condition").value;
+
+    if (!item || !borrower || !returnedOn) {
+        summary.textContent = "Missing loan details or return date.";
+        return;
+    }
+
+    const amount = loan.settlement(returnedOn, condition, item, borrower.borrowerType);
+    loan.returnDate = returnedOn;
+    loan.charges = amount;
+    loan.status = "Returned";
+
+    item.condition = condition;
+    item.completeLoan();
+    if (condition === "Damaged") {
+        item.status = "Under Maintenance";
+    } else if (item.status !== "Service Due") {
+        item.status = "Available";
+    }
+
+    borrower.unpaidBalance = Math.max(0, borrower.unpaidBalance + amount);
+
+    saveList(STORAGE_KEY_LOANS, data.loans, (entry) => entry);
+    saveList(STORAGE_KEY_EQUIPMENT, data.equipment, (entry) => entry.toData());
+    saveList(STORAGE_KEY_BORROWERS, data.borrowers, (entry) => entry);
+
+    renderLoans(data.loans);
+    renderEquipment(data.equipment);
+    renderBorrowers(data.borrowers);
+    populateLoanOptions(data.borrowers, data.equipment);
+
+    const label = amount < 0 ? "Refund: " + Math.abs(amount).toFixed(2) + " TTD" : "Amount due: " + amount.toFixed(2) + " TTD";
+    summary.textContent = loan.loanRef + " returned. " + label;
+    activeReturnRef = null;
+});

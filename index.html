@@ -101,6 +101,25 @@
             </thead>
             <tbody id="loan-rows"></tbody>
         </table>
+
+        <div id="return-panel" hidden>
+            <h3>Return Loan</h3>
+            <p id="return-loan-info"></p>
+
+            <label for="return-date">Return date</label>
+            <input type="date" id="return-date">
+
+            <label for="return-condition">Condition</label>
+            <select id="return-condition">
+                <option value="Good">Good</option>
+                <option value="Fair">Fair</option>
+                <option value="Damaged">Damaged</option>
+            </select>
+
+            <button type="button" id="confirm-return-btn">Confirm Return</button>
+            <button type="button" id="cancel-return-btn">Cancel</button>
+            <p id="return-summary"></p>
+        </div>
     </section>
 
     <section id="reports" class="view">
