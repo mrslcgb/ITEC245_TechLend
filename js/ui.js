@@ -136,3 +136,176 @@ document.getElementById("borrower-rows").addEventListener("click", (event) => {
     saveList(STORAGE_KEY_BORROWERS, data.borrowers, (item) => item);
     renderBorrowers(data.borrowers);
 });
+
+// Keeps a private loan counter so each new loan gets LN-0001, LN-0002, etc.
+function createRefGenerator(startCount) {
+    let count = startCount;
+    return function nextRef() {
+        count += 1;
+        return "LN-" + String(count).padStart(4, "0");
+    };
+}
+
+let nextLoanRef = createRefGenerator(0);
+
+// Fills the loan dropdowns from current borrowers and equipment so selection stays synced.
+function populateLoanOptions(borrowers, equipment) {
+    const borrowerSelect = document.getElementById("loan-borrower");
+    const assetSelect = document.getElementById("loan-asset");
+    if (!borrowerSelect || !assetSelect) {
+        return;
+    }
+
+    borrowerSelect.textContent = "";
+    borrowers.forEach((borrower) => {
+        const option = document.createElement("option");
+        option.value = borrower.borrowerId;
+        option.textContent = borrower.borrowerId + " - " + borrower.fullName;
+        borrowerSelect.appendChild(option);
+    });
+
+    assetSelect.textContent = "";
+    equipment.forEach((item) => {
+        const option = document.createElement("option");
+        option.value = item.assetTag;
+        option.textContent = item.assetTag + " - " + item.name + " (" + item.status + ")";
+        assetSelect.appendChild(option);
+    });
+}
+
+// Draws the loans table with a Return button on active or overdue rows.
+function renderLoans(loans) {
+    const body = document.getElementById("loan-rows");
+    if (!body) {
+        return;
+    }
+    body.textContent = "";
+
+    if (loans.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 8;
+        cell.textContent = "No loans recorded yet.";
+        row.appendChild(cell);
+        body.appendChild(row);
+        return;
+    }
+
+    loans.forEach((loan) => {
+        const row = document.createElement("tr");
+        [loan.loanRef, loan.assetTag, loan.borrowerId, loan.loanDate, loan.dueDate, loan.depositHeld, loan.status].forEach((value) => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+        if (loan.status !== "Returned") {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = "Return";
+            btn.className = "return-btn";
+            btn.dataset.ref = loan.loanRef;
+            actionCell.appendChild(btn);
+        } else {
+            actionCell.textContent = "Settled";
+        }
+        row.appendChild(actionCell);
+        body.appendChild(row);
+    });
+}
+
+// Wires the loan counter and initial loans view once app.js creates data.
+function initLoansUI(state) {
+    nextLoanRef = createRefGenerator(state.loans.length);
+    populateLoanOptions(state.borrowers, state.equipment);
+    renderLoans(state.loans);
+}
+
+// Checks BR2-BR6 and BR8 before creating a loan so invalid counter requests get blocked.
+const loanForm = document.getElementById("loan-form");
+loanForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const borrowerId = document.getElementById("loan-borrower").value;
+    const assetTag = document.getElementById("loan-asset").value;
+    const loanDate = document.getElementById("loan-date").value;
+    const dueDate = document.getElementById("loan-due").value;
+
+    const borrowerErr = document.getElementById("loan-borrower-error");
+    const assetErr = document.getElementById("loan-asset-error");
+    const dateErr = document.getElementById("loan-date-error");
+    const dueErr = document.getElementById("loan-due-error");
+    const msg = document.getElementById("loan-message");
+
+    borrowerErr.textContent = "";
+    assetErr.textContent = "";
+    dateErr.textContent = "";
+    dueErr.textContent = "";
+    msg.textContent = "";
+
+    const borrower = data.borrowers.find((b) => b.borrowerId === borrowerId);
+    const item = data.equipment.find((e) => e.assetTag === assetTag);
+
+    if (!borrower) {
+        borrowerErr.textContent = "Pick a valid borrower.";
+        return;
+    }
+    if (!item) {
+        assetErr.textContent = "Pick a valid equipment item.";
+        return;
+    }
+    if (!loanDate || !dueDate) {
+        dateErr.textContent = "Enter both loan date and due date.";
+        return;
+    }
+
+    const startMs = new Date(loanDate).getTime();
+    const dueMs = new Date(dueDate).getTime();
+    if (dueMs <= startMs) {
+        dueErr.textContent = "Due date must be after the loan date.";
+        return;
+    }
+
+    const dayDiff = Math.ceil((dueMs - startMs) / MS_PER_DAY);
+    if (dayDiff > borrower.maxLoanDays()) {
+        dueErr.textContent = "Loan length is over the limit (" + borrower.maxLoanDays() + " days).";
+        return;
+    }
+
+    const activeLoans = data.loans.filter((l) => l.borrowerId === borrower.borrowerId && l.status !== "Returned");
+    if (activeLoans.length >= borrower.maxActiveLoans()) {
+        borrowerErr.textContent = "Borrower reached the active loan limit.";
+        return;
+    }
+
+    const hasOverdue = activeLoans.some((l) => l.daysOverdue(new Date().toISOString().slice(0, 10)) > 0);
+    if (borrower.isBlocked(hasOverdue)) {
+        borrowerErr.textContent = "Borrower is blocked due to balance over 100 TTD or an overdue loan.";
+        return;
+    }
+
+    if (!borrower.canBorrowCategory(item.category)) {
+        assetErr.textContent = "Students cannot borrow projectors.";
+        return;
+    }
+
+    if (item.status !== "Available") {
+        assetErr.textContent = "Item is not available (" + item.status + ").";
+        return;
+    }
+
+    const deposit = item.depositRequired();
+    const loan = new Loan(nextLoanRef(), item.assetTag, borrower.borrowerId, loanDate, dueDate, deposit);
+    item.status = "On Loan";
+
+    data.loans.push(loan);
+    saveList(STORAGE_KEY_LOANS, data.loans, (entry) => entry);
+    saveList(STORAGE_KEY_EQUIPMENT, data.equipment, (entry) => entry.toData());
+
+    populateLoanOptions(data.borrowers, data.equipment);
+    renderEquipment(data.equipment);
+    renderLoans(data.loans);
+    loanForm.reset();
+    msg.textContent = "Loan issued: " + loan.loanRef;
+});

@@ -24,3 +24,4 @@ const data = loadAllData();
 // Draws the initial tables once the page data is ready.
 renderBorrowers(data.borrowers);
 renderEquipment(data.equipment);
+initLoansUI(data);

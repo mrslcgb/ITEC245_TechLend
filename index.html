@@ -73,6 +73,34 @@
 
     <section id="loans" class="view">
         <h2>Loans</h2>
+
+        <form id="loan-form" novalidate>
+            <label for="loan-borrower">Borrower ID</label>
+            <select id="loan-borrower" aria-describedby="loan-borrower-error"></select>
+            <span id="loan-borrower-error"></span>
+
+            <label for="loan-asset">Equipment asset tag</label>
+            <select id="loan-asset" aria-describedby="loan-asset-error"></select>
+            <span id="loan-asset-error"></span>
+
+            <label for="loan-date">Loan date</label>
+            <input type="date" id="loan-date" aria-describedby="loan-date-error">
+            <span id="loan-date-error"></span>
+
+            <label for="loan-due">Due date</label>
+            <input type="date" id="loan-due" aria-describedby="loan-due-error">
+            <span id="loan-due-error"></span>
+
+            <button type="submit">Issue Loan</button>
+        </form>
+
+        <p id="loan-message"></p>
+        <table>
+            <thead>
+            <tr><th>Ref</th><th>Asset</th><th>Borrower</th><th>Loan date</th><th>Due date</th><th>Deposit (TTD)</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="loan-rows"></tbody>
+        </table>
     </section>
 
     <section id="reports" class="view">
