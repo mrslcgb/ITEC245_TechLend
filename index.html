@@ -25,10 +25,50 @@
 
     <section id="equipment" class="view">
         <h2>Equipment</h2>
+        <table>
+            <thead>
+            <tr><th>Asset tag</th><th>Name</th><th>Category</th><th>Value (TTD)</th><th>Condition</th><th>Status</th><th>Completed loans</th></tr>
+            </thead>
+            <tbody id="equipment-rows"></tbody>
+        </table>
     </section>
 
     <section id="borrowers" class="view">
         <h2>Borrowers</h2>
+
+        <form id="borrower-form" novalidate>
+            <label for="borrower-ID">Borrower ID</label>
+            <input type="text" id="borrower-ID" aria-describedby="borrower-ID-error">
+            <span id="borrower-ID-error"></span>
+
+            <label for="borrower-name">Full name</label>
+            <input type="text" id="borrower-name" aria-describedby="borrower-name-error">
+            <span id="borrower-name-error"></span>
+
+            <label for="borrower-type">Borrower type</label>
+            <select id="borrower-type">
+                <option value="Student">Student</option>
+                <option value="Staff">Staff</option>
+            </select>
+
+            <label for="borrower-email">Email</label>
+            <input type="email" id="borrower-email" aria-describedby="borrower-email-error">
+            <span id="borrower-email-error"></span>
+
+            <label for="borrower-mobile">Mobile</label>
+            <input type="tel" id="borrower-mobile" aria-describedby="borrower-mobile-error">
+            <span id="borrower-mobile-error"></span>
+
+            <button type="submit">Add Borrower</button>
+        </form>
+
+        <p id="borrower-message"></p>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Name</th><th>Type</th><th>Email</th><th>Mobile</th><th>Balance (TTD)</th><th>Action</th></tr>
+            </thead>
+            <tbody id="borrower-rows"></tbody>
+        </table>
     </section>
 
     <section id="loans" class="view">
