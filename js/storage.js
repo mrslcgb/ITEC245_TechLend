@@ -69,5 +69,10 @@ function getSampleBorrowers() {
   //The borrower Tariq Mohammed has the balance of 120 on purpose, so the demo can show
   //the rule(BR6) that borrowers with an unpaid balance over 100 can't borrow until the balance is cleared
   borrowers[1].unpaidBalance = 120;
-  return borrowers;
+    return borrowers;
+}
+
+// returns empty loans on first run so loadAllData has a matching helper.
+function getSampleLoans() {
+    return [];
 }
