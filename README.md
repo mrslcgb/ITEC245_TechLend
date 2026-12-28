@@ -1,26 +1,32 @@
 # TechLend Equipment Loan System
 
-ITEC 245 Final Integrated Project — Student ID: `00075845`
+ITEC 245 Final Integrated Project — Student ID: `00075845`, Student Name: `Leiah Charles`
+
+## My parameters (last digit 5)
+- P1 (student max loan days): 7
+- P2 (late fee per day): 30.00 TTD
+- P3 (service interval): 4 completed loans
+- P4 (camera fee per day): 25.00 TTD
 
 ## How to run
-1. Open the project folder in VS Code (with Live Server) or WebStorm.
-2. Serve `index.html` over a local server (`http://localhost...`).
-    - Running over a local server is needed so the light/dark theme cookie (`techlend_theme`) saves properly in the browser.
-3. All records save locally in `localStorage` with no backend server required.
-
-## Parameters used
-- P1 (Student max loan days): `7`
-- P2 (Late fee per day): `30.00 TTD`
-- P3 (Service interval): `4 completed loans`
-- P4 (Camera usage fee per day for students): `25.00 TTD`
+1. You can open index.html in Chrome, Edge or Firefox, but the theme cookie only works through a local server (Live Server in WebStorm or VS Code).Right-click index.html, choose Open in → Browser, and pick Chrome. WebStorm serves the page itself, so the address bar should start with http://localhost.  
+2. Data is saved in the browser, so "Reset sample data" on the Reports tab returns to the starting state. Live Server in VS Code also works.
 
 ## Known issues & limitations
-- Opening `index.html` directly via `file://` works for `localStorage` and `sessionStorage`, but browsers block `document.cookie` for the theme toggle on `file://`.
-- No server or login system is used; data is stored per browser.
+- The theme cookie isn't saved when the page is opened directly from the file.
+- The clipboard copy needs permission from the browser (The app shows a message if the copy fails).
+- Equipment can't be edited or un-retired once added.
+- If saved data is damaged, sample data is shown in memory with a warning (it isn't saved over the damaged text).
 
 ## Repository
 - GitHub: https://github.com/mrslcgb/ITEC245_TechLend
 
 ## Acknowledgements
 - Course materials and assignment brief for ITEC 245 (Intro. to Scripting Languages, COSTAATT).
-- MDN Web Docs for reference on `localStorage`, `sessionStorage`, `document.cookie`, Clipboard API, and `setInterval`.
+- MDN Web Docs for reference on `localStorage`, `sessionStorage`, `document.cookie`, the Clipboard API, and `setInterval`.
+- YouTube tutorials:
+  - [Learn JavaScript CLASSES in 6 minutes! — Bro Code](http://www.youtube.com/watch?v=U2vxAEiaVRY)
+  - [Javascript Classes Explained | Javascript Factory Functions | es6 private variables properties — Dave Gray](http://www.youtube.com/watch?v=5fmifZZeJJ4)
+  - [Learn Event Delegation In 10 Minutes — Web Dev Simplified](http://www.youtube.com/watch?v=cOoP8-NPLSo)
+  - [Storing Objects with Local Storage in JavaScript — dcode](http://www.youtube.com/watch?v=AUOzvFzdIk4)
+  - [Learn Regular Expressions In 20 Minutes — Web Dev Simplified](http://www.youtube.com/watch?v=rhzKDrUiJVk)
