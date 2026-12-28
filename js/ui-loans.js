@@ -96,10 +96,15 @@ const loanForm = document.getElementById("loan-form");
 loanForm.addEventListener("submit", (event) => {
     event.preventDefault();
 
-    const borrowerId = document.getElementById("loan-borrower").value;
-    const assetTag = document.getElementById("loan-asset").value;
-    const loanDate = document.getElementById("loan-date").value;
-    const dueDate = document.getElementById("loan-due").value;
+    const borrowerInput = document.getElementById("loan-borrower");
+    const assetInput = document.getElementById("loan-asset");
+    const loanDateInput = document.getElementById("loan-date");
+    const dueDateInput = document.getElementById("loan-due");
+
+    const borrowerId = borrowerInput.value;
+    const assetTag = assetInput.value;
+    const loanDate = loanDateInput.value;
+    const dueDate = dueDateInput.value;
 
     const borrowerErr = document.getElementById("loan-borrower-error");
     const assetErr = document.getElementById("loan-asset-error");
@@ -107,42 +112,46 @@ loanForm.addEventListener("submit", (event) => {
     const dueErr = document.getElementById("loan-due-error");
     const msg = document.getElementById("loan-message");
 
-    borrowerErr.textContent = "";
-    assetErr.textContent = "";
-    dateErr.textContent = "";
-    dueErr.textContent = "";
+    // Clear old error states before validating.
+    setFieldValidity(borrowerInput, borrowerErr, "", false);
+    setFieldValidity(assetInput, assetErr, "", false);
+    setFieldValidity(loanDateInput, dateErr, "", false);
+    setFieldValidity(dueDateInput, dueErr, "", false);
     msg.textContent = "";
 
     const borrower = data.borrowers.find((b) => b.borrowerId === borrowerId);
     const item = data.equipment.find((e) => e.assetTag === assetTag);
 
+    // 1. Borrower & asset presence checks
     if (!borrower) {
-        borrowerErr.textContent = "Pick a valid borrower.";
+        setFieldValidity(borrowerInput, borrowerErr, "Pick a valid borrower.", true);
         return;
     }
     if (!item) {
-        assetErr.textContent = "Pick a valid equipment item.";
+        setFieldValidity(assetInput, assetErr, "Pick a valid equipment item.", true);
         return;
     }
+
+    // 2. Date checks
     if (!loanDate || !dueDate) {
-        dateErr.textContent = "Enter both loan date and due date.";
+        setFieldValidity(loanDateInput, dateErr, "Enter both loan date and due date.", true);
         return;
     }
 
     const startMs = new Date(loanDate).getTime();
     const dueMs = new Date(dueDate).getTime();
     if (dueMs <= startMs) {
-        dueErr.textContent = "Due date must be after the loan date.";
+        setFieldValidity(dueDateInput, dueErr, "Due date must be after the loan date.", true);
         return;
     }
 
     const dayDiff = Math.ceil((dueMs - startMs) / MS_PER_DAY);
     if (dayDiff > borrower.maxLoanDays()) {
-        dueErr.textContent = "Loan length is over the limit (" + borrower.maxLoanDays() + " days).";
+        setFieldValidity(dueDateInput, dueErr, "Loan length is over the limit (" + borrower.maxLoanDays() + " days).", true);
         return;
     }
 
-    // Counted for loop satisfies active-loan check without extra helpers.
+    // 3. Active loans & eligibility checks
     let activeCount = 0;
     let hasOverdue = false;
     const today = todayString();
@@ -157,19 +166,19 @@ loanForm.addEventListener("submit", (event) => {
     }
 
     if (activeCount >= borrower.maxActiveLoans()) {
-        borrowerErr.textContent = "Borrower reached the active loan limit.";
+        setFieldValidity(borrowerInput, borrowerErr, "Borrower reached the active loan limit.", true);
         return;
     }
     if (borrower.isBlocked(hasOverdue)) {
-        borrowerErr.textContent = "Borrower is blocked due to balance over 100 TTD or an overdue loan.";
+        setFieldValidity(borrowerInput, borrowerErr, "Borrower is blocked due to balance over 100 TTD or an overdue loan.", true);
         return;
     }
     if (!borrower.canBorrowCategory(item.category)) {
-        assetErr.textContent = "Students cannot borrow projectors.";
+        setFieldValidity(assetInput, assetErr, "Students cannot borrow projectors.", true);
         return;
     }
     if (item.status !== "Available") {
-        assetErr.textContent = "Item is not available (" + item.status + ").";
+        setFieldValidity(assetInput, assetErr, "Item is not available (" + item.status + ").", true);
         return;
     }
 
