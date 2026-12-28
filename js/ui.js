@@ -22,12 +22,25 @@ function setFieldValidity(input, errorEl, message, shouldFocus) {
     }
 }
 
-// Hides every section except the one the officer picked so the page doesn't reload.
+// Hides every section except the selected one and updates the active nav button and aria-current.
 function showSection(sectionId) {
     const sections = document.querySelectorAll(".view");
     sections.forEach((view) => {
         view.hidden = view.id !== sectionId;
     });
+
+    // Clear the previous active tab first so multiple buttons aren't left marked after a few clicks.
+    const oldTab = document.querySelector(".menu-btn.active");
+    if (oldTab !== null) {
+        oldTab.classList.remove("active");
+        oldTab.removeAttribute("aria-current");
+    }
+
+    const newTab = document.querySelector('.menu-btn[data-section="' + sectionId + '"]');
+    if (newTab !== null) {
+        newTab.classList.add("active");
+        newTab.setAttribute("aria-current", "page");
+    }
 }
 
 // Draws the equipment table safely using textContent and delegated action buttons.
