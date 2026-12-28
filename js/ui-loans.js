@@ -242,7 +242,8 @@ document.getElementById("confirm-return-btn").addEventListener("click", () => {
     const settlement = loan.settlement(returnedOn, condition, item, borrower.borrowerType);
 
     loan.returnDate = returnedOn;
-    loan.charges = settlement;
+    const earnedFees = usageFee + lateFee + damageCharge;
+    loan.charges = earnedFees;
     loan.status = "Returned";
 
     item.condition = condition;

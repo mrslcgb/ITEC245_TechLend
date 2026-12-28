@@ -294,8 +294,8 @@ function renderDashboardAndReports() {
     const activeLoans = data.loans.filter((l) => l.status !== "Returned");
     const overdueLoans = activeLoans.filter((l) => l.daysOverdue(today) > 0);
     const totalFees = data.loans
-        .filter((l) => l.status === "Returned" && l.charges > 0)
-        .reduce((sum, l) => sum + l.charges, 0);
+        .filter((l) => l.status === "Returned")
+        .reduce((sum, l) => sum + (Number(l.charges) || 0), 0);
     const totalBalances = data.borrowers.reduce((sum, b) => sum + b.unpaidBalance, 0);
 
     document.getElementById("dash-available").textContent = "Available: " + availableCount;
