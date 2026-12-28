@@ -19,7 +19,7 @@ ITEC 245 Final Integrated Project — Student ID: `00075845`
 - No server or login system is used; data is stored per browser.
 
 ## Repository
-- GitHub: <paste your GitHub repo link here>
+- GitHub: https://github.com/mrslcgb/ITEC245_TechLend
 
 ## Acknowledgements
 - Course materials and assignment brief for ITEC 245 (Intro. to Scripting Languages, COSTAATT).
